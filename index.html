@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BHAAG LALA" />
+  <meta name="theme-color" content="#f97316" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>BHAAG LALA</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='10' r='6' fill='%230f172a'/%3E%3Crect x='10' y='7' width='12' height='3' fill='%23ef4444'/%3E%3Cpath d='M16 16v9M16 20l-6-3M16 20l6-2M16 25l-5 5M16 25l5 5' stroke='%230f172a' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
@@ -343,9 +350,121 @@
         display: flex;
       }
     }
+
+    /* Mobile Fullscreen & Landscape Optimization */
+    @keyframes rotatePhone {
+      0%, 18% { transform: rotate(0deg); }
+      45%, 70% { transform: rotate(-90deg); }
+      92%, 100% { transform: rotate(0deg); }
+    }
+
+    #rotateOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(11, 17, 32, 0.96);
+      color: #f8fafc;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .rotate-icon {
+      color: #facc15;
+      animation: rotatePhone 2.4s ease-in-out infinite;
+    }
+
+    .rotate-dismiss {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (orientation: portrait) and (pointer: coarse) and (max-width: 900px) {
+      #rotateOverlay:not(.dismissed) {
+        display: flex;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .kb-hints {
+        display: none !important;
+      }
+      .touch-controls-bar {
+        width: 100% !important;
+        max-width: none !important;
+        display: flex !important;
+        justify-content: space-between !important;
+      }
+      .touch-controls-bar .ctrl-btn {
+        min-width: 132px;
+        height: 44px;
+        font-size: 14px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      body {
+        padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        min-height: 100svh;
+        overflow: hidden;
+      }
+      .game-shell {
+        max-width: 100%;
+        padding: 6px 10px;
+        border-radius: 12px;
+      }
+      .game-shell > .space-y-2,
+      .game-shell.space-y-2 > * + * {
+        margin-top: 6px;
+      }
+      .canvas-wrap {
+        height: calc(100svh - 114px);
+        min-height: 168px;
+        max-height: 310px;
+        border-radius: 10px;
+      }
+      .ctrl-btn {
+        height: 40px;
+      }
+      .hud-btn {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    :fullscreen body,
+    :-webkit-full-screen body {
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="antialiased">
+  <!-- Smart Mobile Landscape Prompt (shown only on portrait touch devices unless dismissed) -->
+  <div id="rotateOverlay" role="dialog" aria-label="Rotate phone to landscape">
+    <svg class="rotate-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="7" y="2.5" width="10" height="19" rx="2"></rect>
+      <circle cx="12" cy="18.2" r="0.8" fill="currentColor"></circle>
+    </svg>
+    <div class="hero-game-title" style="font-size:24px;">BHAAG LALA</div>
+    <div style="font-size:14px;font-weight:700;color:#f8fafc;">Rotate your phone to Landscape</div>
+    <div style="font-size:12px;color:#94a3b8;max-width:260px;">Best played sideways with full highway view &amp; two-thumb controls!</div>
+    <button id="landscapeBtn" type="button" class="play-btn-hero" style="font-size:13.5px;padding:9px 20px;">
+      Play Fullscreen Landscape
+    </button>
+    <button id="continuePortraitBtn" type="button" class="rotate-dismiss">Continue in Portrait</button>
+  </div>
   <div class="game-shell py-1.5 space-y-2 min-w-0">
     <!-- Top Compact HUD -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
@@ -382,6 +501,14 @@
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <line x1="23" y1="9" x2="17" y2="15"></line>
               <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="fullscreenBtn" class="hud-btn" type="button" title="Fullscreen Landscape" aria-label="Toggle Fullscreen Landscape">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
             </svg>
           </button>
           <button id="pauseBtn" class="hud-btn" type="button" title="Pause (P)" aria-label="Pause Game">
@@ -450,7 +577,7 @@
 
     <!-- Bottom Controls Bar -->
     <div class="flex items-center justify-between gap-2">
-      <div class="grid grid-cols-2 gap-2 flex-1 sm:flex-initial sm:w-72">
+      <div class="touch-controls-bar grid grid-cols-2 gap-2 flex-1 sm:flex-initial sm:w-72">
         <button id="slideBtn" type="button" class="ctrl-btn px-3" aria-label="Slide or Fast-fall">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path>
@@ -465,7 +592,7 @@
         </button>
       </div>
 
-      <div class="hidden sm:flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+      <div class="kb-hints hidden sm:flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
         <span><span class="kbd">Space</span> / <span class="kbd">↑</span> Jump (×2 flip)</span>
         <span><span class="kbd">↓</span> Slide / Fast-fall</span>
         <span><span class="kbd">P</span> Pause</span>
@@ -1217,6 +1344,7 @@
         resetGame();
         state = 'running';
         startBgm(true);
+        if (isTouchDevice()) enterLandscapeFullscreen(false);
         startOverlay.classList.add('hidden');
         pauseOverlay.classList.add('hidden');
         gameOverOverlay.classList.add('hidden');
@@ -2878,6 +3006,58 @@
         update(dt);
         draw();
         requestAnimationFrame(loop);
+      }
+
+      // ---------- Mobile Fullscreen & Landscape Lock ----------
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const rotateOverlay = document.getElementById('rotateOverlay');
+      const landscapeBtn = document.getElementById('landscapeBtn');
+      const continuePortraitBtn = document.getElementById('continuePortraitBtn');
+      const isTouchDevice = () =>
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+
+      async function enterLandscapeFullscreen(forceFullscreen = false) {
+        const docEl = document.documentElement;
+        const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+        if ((forceFullscreen || isTouchDevice()) && reqFs && !document.fullscreenElement && !document.webkitFullscreenElement) {
+          try { await reqFs.call(docEl); } catch {}
+        }
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          try { await screen.orientation.lock('landscape'); } catch {}
+        }
+        setTimeout(resizeCanvas, 120);
+      }
+
+      async function toggleFullscreenLandscape() {
+        const inFs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (inFs) {
+          const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (exitFs) { try { await exitFs.call(document); } catch {} }
+          if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+            try { screen.orientation.unlock(); } catch {}
+          }
+          setTimeout(resizeCanvas, 120);
+        } else {
+          await enterLandscapeFullscreen(true);
+        }
+      }
+
+      if (fullscreenBtn) fullscreenBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreenLandscape(); });
+      if (landscapeBtn) landscapeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (rotateOverlay) rotateOverlay.classList.add('dismissed');
+        enterLandscapeFullscreen(true);
+      });
+      if (continuePortraitBtn) continuePortraitBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (rotateOverlay) rotateOverlay.classList.add('dismissed');
+      });
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 180));
+      document.addEventListener('fullscreenchange', () => setTimeout(resizeCanvas, 120));
+      // Try passive lock on load (succeeds automatically in installed Android PWAs)
+      if (isTouchDevice() && screen.orientation && typeof screen.orientation.lock === 'function') {
+        screen.orientation.lock('landscape').catch(() => {});
       }
 
       // ---------- Events ----------
